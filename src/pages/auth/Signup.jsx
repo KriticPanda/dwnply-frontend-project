@@ -1,25 +1,27 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { signup } from "../../api/auth";
+import { AuthContext } from "../../context/auth.context";
 
 function Signup() {
+  const { logIn } = useContext(AuthContext);
+  const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
-  const [successMessage, setSuccessMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSignup = async (e) => {
     e.preventDefault();
 
     setErrorMessage("");
-    setSuccessMessage("");
     setIsSubmitting(true);
 
     try {
-      await signup({ email, username, password });
-      setPassword("");
-      setSuccessMessage("Your account has been created.");
+      const response = await signup({ email, username, password });
+      logIn(response.user, response.token);
+      navigate("/");
     } catch (error) {
       setErrorMessage(
         error instanceof Error
@@ -82,7 +84,6 @@ function Signup() {
           {isSubmitting ? "Creating account..." : "Sign up"}
         </button>
         {errorMessage && <p role="alert">{errorMessage}</p>}
-        {successMessage && <p role="status">{successMessage}</p>}
       </form>
     </div>
   );

@@ -31,11 +31,13 @@ export async function apiRequest(path, { method = "GET", token, body } = {}) {
   }
 
   if (!response.ok) {
-    throw new Error(
+    const error = new Error(
       data && typeof data.message === "string"
         ? data.message
         : `Request failed (${response.status})`,
     );
+    error.status = response.status;
+    throw error;
   }
 
   return data;

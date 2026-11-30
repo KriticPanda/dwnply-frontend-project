@@ -1,25 +1,26 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { login } from "../../api/auth";
+import { AuthContext } from "../../context/auth.context";
 
 function Login() {
+  const { logIn } = useContext(AuthContext);
+  const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
-  const [successMessage, setSuccessMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleLogin = async (e) => {
     e.preventDefault();
 
     setErrorMessage("");
-    setSuccessMessage("");
     setIsSubmitting(true);
 
     try {
       const response = await login({ email, password });
-      localStorage.setItem("authToken", response.token);
-      setPassword("");
-      setSuccessMessage(`Welcome, ${response.user.username}!`);
+      logIn(response.user, response.token);
+      navigate("/");
     } catch (error) {
       setErrorMessage(
         error instanceof Error
@@ -65,7 +66,6 @@ function Login() {
           {isSubmitting ? "Logging in..." : "Log in"}
         </button>
         {errorMessage && <p role="alert">{errorMessage}</p>}
-        {successMessage && <p role="status">{successMessage}</p>}
       </form>
     </div>
   );

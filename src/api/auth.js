@@ -14,3 +14,7 @@ export function signup(credentials) {
     body: credentials,
   });
 }
+
+export function verifyAuth(token) {
+  return apiRequest("/auth/verify", { token });
+}

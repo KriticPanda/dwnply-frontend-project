@@ -114,6 +114,7 @@ code {
   display: flex;
   align-items: center;
   width: 100%;
+  gap: 1rem;
 }
 
 .navbar-logo {
@@ -124,5 +125,80 @@ code {
 .navbar-links {
   display: flex;
   gap: 1rem;
-  margin-left: auto;
+}
+
+.navbar-search {
+  flex: 1;
+  max-width: 360px;
+  margin: 0 auto;
+}
+
+.navbar-search-input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text);
+  background: var(--bg);
+  font: inherit;
+}
+
+.navbar-search-error {
+  margin-top: 0.25rem;
+  color: #b91c1c;
+  font-size: 0.8rem;
+}
+
+.navbar-auth-error {
+  margin: 0;
+  color: #b91c1c;
+  font-size: 0.8rem;
+}
+
+.requests-page {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 1rem;
+  text-align: left;
+}
+
+.request-form {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 500px;
+  margin-bottom: 2rem;
+}
+
+.request-form input,
+.request-form select,
+.request-form textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.5rem;
+  font: inherit;
+}
+
+.request-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  margin: 1rem 0;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.request-game-image {
+  width: 120px;
+  height: 160px;
+  flex-shrink: 0;
+  border-radius: 4px;
+  object-fit: cover;
+}
+
+.request-card-content {
+  flex: 1;
 }
