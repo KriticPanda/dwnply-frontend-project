@@ -122,20 +122,31 @@ code {
   width: auto;
 }
 
+.navbar-greeting {
+  color: var(--text-h);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
 .navbar-links {
   display: flex;
   gap: 1rem;
 }
 
 .navbar-search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
   flex: 1;
   max-width: 360px;
   margin: 0 auto;
+  gap: 0.35rem;
 }
 
 .navbar-search-input {
   box-sizing: border-box;
-  width: 100%;
+  min-width: 0;
+  flex: 1;
   padding: 0.5rem 0.75rem;
   border: 1px solid var(--border);
   border-radius: 4px;
@@ -145,6 +156,7 @@ code {
 }
 
 .navbar-search-error {
+  flex-basis: 100%;
   margin-top: 0.25rem;
   color: #b91c1c;
   font-size: 0.8rem;
