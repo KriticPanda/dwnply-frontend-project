@@ -214,3 +214,9 @@ code {
 .request-card-content {
   flex: 1;
 }
+
+.request-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}

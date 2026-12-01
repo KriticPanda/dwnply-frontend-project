@@ -20,6 +20,25 @@ export async function createRequest(request, token) {
   return data.request;
 }
 
+export async function updateRequest(requestId, updates, token) {
+  const data = await apiRequest(
+    `/requests/${encodeURIComponent(requestId)}`,
+    {
+      method: "PATCH",
+      token,
+      body: updates,
+    },
+  );
+  return data.request;
+}
+
+export async function deleteRequest(requestId, token) {
+  await apiRequest(`/requests/${encodeURIComponent(requestId)}`, {
+    method: "DELETE",
+    token,
+  });
+}
+
 export async function searchRequests(gameId, token) {
   const query = new URLSearchParams({ gameId: String(gameId) });
   const data = await apiRequest(`/requests/search?${query}`, { token });

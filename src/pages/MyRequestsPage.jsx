@@ -1,6 +1,11 @@
 import { useContext, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { createRequest, getMyRequests } from "../api/requests";
+import {
+  createRequest,
+  deleteRequest,
+  getMyRequests,
+  updateRequest,
+} from "../api/requests";
 import { getGames } from "../api/games";
 import { AuthContext } from "../context/auth.context";
 
@@ -8,6 +13,13 @@ function getErrorMessage(error) {
   return error instanceof Error
     ? error.message
     : "Something went wrong. Please try again.";
+}
+
+function toDateTimeLocal(value) {
+  const date = new Date(value);
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60000)
+    .toISOString()
+    .slice(0, 16);
 }
 
 function MyRequestsPage() {
@@ -18,6 +30,12 @@ function MyRequestsPage() {
   const [gamesError, setGamesError] = useState("");
   const [formError, setFormError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
+  const [editSuccessMessage, setEditSuccessMessage] = useState("");
+  const [editError, setEditError] = useState("");
+  const [deleteError, setDeleteError] = useState("");
+  const [editingRequest, setEditingRequest] = useState(null);
+  const [isSavingEdit, setIsSavingEdit] = useState(false);
+  const [deletingRequestId, setDeletingRequestId] = useState("");
   const [gameId, setGameId] = useState("");
   const [start, setStart] = useState("");
   const [end, setEnd] = useState("");
@@ -134,6 +152,96 @@ function MyRequestsPage() {
     }
   }
 
+  function startEditingRequest(request) {
+    setEditingRequest({
+      id: request._id,
+      gameId: String(request.gameId),
+      start: toDateTimeLocal(request.availability.start),
+      end: toDateTimeLocal(request.availability.end),
+      description: request.description,
+      status: request.status,
+    });
+    setEditError("");
+    setEditSuccessMessage("");
+    setDeleteError("");
+  }
+
+  async function handleSaveEdit(event) {
+    event.preventDefault();
+    setEditError("");
+    setEditSuccessMessage("");
+
+    const startDate = new Date(editingRequest.start);
+    const endDate = new Date(editingRequest.end);
+
+    if (
+      Number.isNaN(startDate.getTime()) ||
+      Number.isNaN(endDate.getTime()) ||
+      endDate <= startDate
+    ) {
+      setEditError("The end time must be after the start time.");
+      return;
+    }
+
+    setIsSavingEdit(true);
+
+    try {
+      const updatedRequest = await updateRequest(
+        editingRequest.id,
+        {
+          gameId: Number(editingRequest.gameId),
+          availability: {
+            start: startDate.toISOString(),
+            end: endDate.toISOString(),
+          },
+          description: editingRequest.description,
+          status: editingRequest.status,
+        },
+        token,
+      );
+
+      setRequests((currentRequests) =>
+        currentRequests.map((request) =>
+          request._id === updatedRequest._id ? updatedRequest : request,
+        ),
+      );
+      setEditingRequest(null);
+      setEditSuccessMessage("Your request has been updated.");
+    } catch (error) {
+      setEditError(getErrorMessage(error));
+    } finally {
+      setIsSavingEdit(false);
+    }
+  }
+
+  async function handleDeleteRequest(request) {
+    if (!window.confirm("Delete this request? This cannot be undone.")) {
+      return;
+    }
+
+    setDeleteError("");
+    setEditSuccessMessage("");
+    setDeletingRequestId(request._id);
+
+    try {
+      await deleteRequest(request._id, token);
+      setRequests((currentRequests) =>
+        currentRequests.filter((currentRequest) => currentRequest._id !== request._id),
+      );
+    } catch (error) {
+      setDeleteError(getErrorMessage(error));
+    } finally {
+      setDeletingRequestId("");
+    }
+  }
+
+  function updateEditingRequest(field, value) {
+    setEditingRequest((currentRequest) => ({
+      ...currentRequest,
+      [field]: value,
+    }));
+  }
+
   if (isCheckingAuth) {
     return (
       <main className="requests-page">
@@ -216,6 +324,8 @@ function MyRequestsPage() {
 
       <section>
         <h2>Your posted requests</h2>
+        {editSuccessMessage && <p role="status">{editSuccessMessage}</p>}
+        {deleteError && <p role="alert">{deleteError}</p>}
         {isLoading && <p>Loading your requests...</p>}
         {errorMessage && <p role="alert">{errorMessage}</p>}
         {!isLoading && !errorMessage && requests.length === 0 && (
@@ -237,15 +347,130 @@ function MyRequestsPage() {
                   />
                 )}
                 <div className="request-card-content">
-                  <h2>{request.gameTitle || game?.gameTitle}</h2>
-                  <p>{request.description}</p>
-                  <p>Status: {request.status}</p>
-                  <p>
-                    Available from{" "}
-                    {new Date(request.availability.start).toLocaleString()}{" "}
-                    until{" "}
-                    {new Date(request.availability.end).toLocaleString()}
-                  </p>
+                  {editingRequest?.id === request._id ? (
+                    <form className="request-form" onSubmit={handleSaveEdit}>
+                      <label htmlFor={`edit-game-${request._id}`}>Game</label>
+                      <select
+                        id={`edit-game-${request._id}`}
+                        value={editingRequest.gameId}
+                        onChange={(event) =>
+                          updateEditingRequest("gameId", event.target.value)
+                        }
+                        required
+                        disabled={isLoadingGames || games.length === 0}
+                      >
+                        {games.map((availableGame) => (
+                          <option
+                            key={availableGame.gameId}
+                            value={availableGame.gameId}
+                          >
+                            {availableGame.gameTitle}
+                          </option>
+                        ))}
+                      </select>
+
+                      <label htmlFor={`edit-start-${request._id}`}>
+                        Available from
+                      </label>
+                      <input
+                        id={`edit-start-${request._id}`}
+                        type="datetime-local"
+                        value={editingRequest.start}
+                        onChange={(event) =>
+                          updateEditingRequest("start", event.target.value)
+                        }
+                        required
+                      />
+
+                      <label htmlFor={`edit-end-${request._id}`}>
+                        Available until
+                      </label>
+                      <input
+                        id={`edit-end-${request._id}`}
+                        type="datetime-local"
+                        value={editingRequest.end}
+                        min={editingRequest.start || undefined}
+                        onChange={(event) =>
+                          updateEditingRequest("end", event.target.value)
+                        }
+                        required
+                      />
+
+                      <label htmlFor={`edit-description-${request._id}`}>
+                        Description
+                      </label>
+                      <textarea
+                        id={`edit-description-${request._id}`}
+                        value={editingRequest.description}
+                        onChange={(event) =>
+                          updateEditingRequest("description", event.target.value)
+                        }
+                        maxLength={1000}
+                        required
+                      />
+
+                      <label htmlFor={`edit-status-${request._id}`}>Status</label>
+                      <select
+                        id={`edit-status-${request._id}`}
+                        value={editingRequest.status}
+                        onChange={(event) =>
+                          updateEditingRequest("status", event.target.value)
+                        }
+                      >
+                        <option value="open">Open</option>
+                        <option value="closed">Closed</option>
+                      </select>
+
+                      <div className="request-actions">
+                        <button
+                          type="submit"
+                          disabled={isSavingEdit || isLoadingGames}
+                        >
+                          {isSavingEdit ? "Saving..." : "Save changes"}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={isSavingEdit}
+                          onClick={() => {
+                            setEditingRequest(null);
+                            setEditError("");
+                          }}
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                      {editError && <p role="alert">{editError}</p>}
+                    </form>
+                  ) : (
+                    <>
+                      <h2>{request.gameTitle || game?.gameTitle}</h2>
+                      <p>{request.description}</p>
+                      <p>Status: {request.status}</p>
+                      <p>
+                        Available from{" "}
+                        {new Date(request.availability.start).toLocaleString()}{" "}
+                        until{" "}
+                        {new Date(request.availability.end).toLocaleString()}
+                      </p>
+                      <div className="request-actions">
+                        <button
+                          type="button"
+                          onClick={() => startEditingRequest(request)}
+                        >
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          disabled={deletingRequestId === request._id}
+                          onClick={() => handleDeleteRequest(request)}
+                        >
+                          {deletingRequestId === request._id
+                            ? "Deleting..."
+                            : "Delete"}
+                        </button>
+                      </div>
+                    </>
+                  )}
                 </div>
               </article>
             );
