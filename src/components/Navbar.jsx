@@ -102,6 +102,7 @@ function Navbar() {
           <span>Checking login...</span>
         ) : isLoggedIn ? (
           <>
+            <Link to="/chats">Chats</Link>
             <Link to="/my-requests">My requests</Link>
             <button type="button" onClick={handleLogOut}>
               Log out

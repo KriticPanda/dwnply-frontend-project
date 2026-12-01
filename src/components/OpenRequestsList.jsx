@@ -1,6 +1,9 @@
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { getGames } from "../api/games";
 import { getOpenRequests } from "../api/requests";
+import { startChat } from "../api/chats";
+import { AuthContext } from "../context/auth.context";
 
 function getErrorMessage(error) {
   return error instanceof Error
@@ -9,11 +12,29 @@ function getErrorMessage(error) {
 }
 
 function OpenRequestsList({ searchTerm = "" }) {
+  const navigate = useNavigate();
+  const { user, token, isLoggedIn, isCheckingAuth } = useContext(AuthContext);
   const [requests, setRequests] = useState([]);
   const [games, setGames] = useState([]);
   const [requestsError, setRequestsError] = useState("");
   const [gamesError, setGamesError] = useState("");
+  const [chatError, setChatError] = useState("");
+  const [startingChatRequestId, setStartingChatRequestId] = useState("");
   const [isLoadingRequests, setIsLoadingRequests] = useState(true);
+
+  async function handleStartChat(requestId) {
+    setChatError("");
+    setStartingChatRequestId(requestId);
+
+    try {
+      const chat = await startChat(requestId, token);
+      navigate(`/chats/${chat._id}`);
+    } catch (error) {
+      setChatError(getErrorMessage(error));
+    } finally {
+      setStartingChatRequestId("");
+    }
+  }
 
   useEffect(() => {
     async function loadRequests() {
@@ -55,6 +76,7 @@ function OpenRequestsList({ searchTerm = "" }) {
           : "Open requests"}
       </h2>
       {gamesError && <p role="alert">{gamesError}</p>}
+      {chatError && <p role="alert">{chatError}</p>}
       {isLoadingRequests && <p>Loading requests...</p>}
       {requestsError && <p role="alert">{requestsError}</p>}
       {!isLoadingRequests && !requestsError && matchingRequests.length === 0 && (
@@ -86,6 +108,24 @@ function OpenRequestsList({ searchTerm = "" }) {
                   {new Date(request.availability.start).toLocaleString()} until{" "}
                   {new Date(request.availability.end).toLocaleString()}
                 </p>
+                <div className="request-actions">
+                  {isCheckingAuth ? (
+                    <span>Checking login...</span>
+                  ) : !isLoggedIn ? (
+                    <Link to="/login">Log in to chat</Link>
+                  ) : String(request.userId?._id || request.userId?.id) !==
+                    String(user.id) ? (
+                    <button
+                      type="button"
+                      disabled={startingChatRequestId === request._id}
+                      onClick={() => handleStartChat(request._id)}
+                    >
+                      {startingChatRequestId === request._id
+                        ? "Opening chat..."
+                        : "Chat"}
+                    </button>
+                  ) : null}
+                </div>
               </div>
             </article>
           );
