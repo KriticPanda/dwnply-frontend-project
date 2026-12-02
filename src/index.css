@@ -1099,3 +1099,73 @@ main.requests-page:has(> section > .request-form) .request-actions {
     margin-bottom: 1.5rem;
   }
 }
+
+@media (min-width: 769px) and (max-width: 1024px) {
+  #root {
+    width: 100%;
+  }
+
+  .navbar {
+    gap: 0.7rem;
+    padding-inline: 1rem;
+  }
+
+  .navbar-logo {
+    height: 42px;
+  }
+
+  .navbar-greeting {
+    padding: 0.35rem 0.6rem;
+    font-size: 0.8rem;
+  }
+
+  .navbar-search {
+    flex-basis: 200px;
+    max-width: 330px;
+    gap: 0.35rem;
+  }
+
+  .navbar-search-input {
+    height: 40px;
+    padding: 0.5rem 0.85rem;
+  }
+
+  .navbar-search button {
+    min-height: 40px;
+    padding: 0.5rem 0.8rem;
+  }
+
+  .navbar-links {
+    gap: 0.15rem;
+  }
+
+  .navbar-links a,
+  .navbar-links button {
+    min-height: 38px;
+    padding: 0.45rem 0.6rem;
+    font-size: 0.8rem;
+  }
+
+  .request-card {
+    gap: 0.85rem;
+    padding: 0.9rem;
+  }
+
+  .request-game-image {
+    width: 112px;
+    height: 150px;
+  }
+
+  main.requests-page:has(.chat-messages) {
+    max-width: 860px;
+    padding: 1.75rem;
+  }
+
+  main.requests-page:has(> section > .request-form) > section {
+    max-width: 860px;
+  }
+
+  .chat-messages {
+    max-height: 52vh;
+  }
+}
