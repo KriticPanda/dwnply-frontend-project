@@ -7,7 +7,7 @@ function HomePage() {
 
   return (
     <main>
-      <h1>Welcome to Dwnplay</h1>
+      <h1>Welcome to Dwnply</h1>
       <p>Find players for the games you love.</p>
       <div className="requests-page">
         <OpenRequestsList searchTerm={searchTerm} />

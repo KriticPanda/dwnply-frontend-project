@@ -624,3 +624,100 @@ main:has(> .requests-page) .requests-page h2 {
     height: 180px;
   }
 }
+
+#root > div {
+  flex: 1;
+  padding: 1.5rem 1rem 3rem;
+  background:
+    radial-gradient(ellipse at 50% 0, rgba(91, 33, 182, 0.18), transparent 55%),
+    linear-gradient(180deg, #17131f, #111015 70%, #0e0c12);
+}
+
+#root > div > h1 {
+  margin: 1.25rem auto 1.5rem;
+  color: #f7f1ff;
+  font-size: clamp(2.25rem, 5vw, 3rem);
+}
+
+#root > div > form {
+  box-sizing: border-box;
+  display: grid;
+  gap: 0.65rem;
+  width: 100%;
+  max-width: 430px;
+  margin: 0 auto;
+  padding: 1.75rem;
+  border: 1px solid rgba(192, 132, 252, 0.2);
+  border-radius: 18px;
+  background: rgba(18, 15, 25, 0.82);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.24);
+  text-align: left;
+}
+
+#root > div > form br {
+  display: none;
+}
+
+#root > div > form label {
+  margin-top: 0.35rem;
+  color: #ded3ec;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+#root > div > form input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 46px;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid rgba(192, 132, 252, 0.28);
+  border-radius: 10px;
+  outline: none;
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  font: 0.9rem var(--sans);
+}
+
+#root > div > form input:focus {
+  border-color: #a855f7;
+  box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.16);
+}
+
+#root > div > form button {
+  min-height: 44px;
+  margin-top: 0.5rem;
+  border: 1px solid rgba(196, 181, 253, 0.4);
+  border-radius: 999px;
+  background: linear-gradient(120deg, #7e22ce, #4338ca);
+  color: #fff;
+  font: 600 0.9rem var(--sans);
+  cursor: pointer;
+}
+
+#root > div > form button:hover {
+  filter: brightness(1.15);
+}
+
+#root > div > form button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+#root > div > form p[role="alert"] {
+  padding: 0.7rem;
+  border: 1px solid rgba(248, 113, 113, 0.28);
+  border-radius: 10px;
+  background: rgba(127, 29, 29, 0.18);
+  color: #fecaca;
+  font-size: 0.88rem;
+}
+
+@media (max-width: 480px) {
+  #root > div {
+    padding: 1rem 0.75rem 2rem;
+  }
+
+  #root > div > form {
+    padding: 1.25rem;
+  }
+}
